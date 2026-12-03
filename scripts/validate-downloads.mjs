@@ -29,8 +29,8 @@ export async function validateDownloads(directory, rounds, pdfDirectory = path.j
     if (!subject && (!/^[1-9]\d*$/.test(round) || !rounds.some(r => object(r) && Number.isSafeInteger(r.round) && r.round > 0 && r.round === Number(round)))) errors.push(`PDF 없는 회차 ${round}`);
     if (!object(files) || !keys(files, subject ? ['summary', 'solutions'] : ['type1', 'type2'])) { errors.push(`PDF 유형 오류 ${round}`); continue; }
     for (const file of Object.values(files)) {
-      if (!object(file) || !keys(file, ['file', 'bytes', 'pages']) || typeof file.file !== 'string' || !(exam === 'sqld' ? /^pdf\/sqld\/[A-Za-z0-9_-]+\.pdf$/ : /^pdf\/[A-Za-z0-9_-]+\.pdf$/).test(file.file) || !Number.isSafeInteger(file.bytes) || file.bytes <= 0 || !Number.isSafeInteger(file.pages) || file.pages <= 0) { errors.push(`PDF 파일 형식 오류 ${round}`); continue; }
-      const name = file.file.slice(exam === 'sqld' ? 9 : 4);
+      if (!object(file) || !keys(file, ['file', 'bytes', 'pages']) || typeof file.file !== 'string' || !(exam === 'adsp' ? /^pdf\/[A-Za-z0-9_-]+\.pdf$/ : new RegExp(`^pdf/${exam}/[A-Za-z0-9_-]+\\.pdf$`)).test(file.file) || !Number.isSafeInteger(file.bytes) || file.bytes <= 0 || !Number.isSafeInteger(file.pages) || file.pages <= 0) { errors.push(`PDF 파일 형식 오류 ${round}`); continue; }
+      const name = file.file.slice(exam === 'adsp' ? 4 : 5 + exam.length);
       listed.add(name);
       try {
         const root = await realpath(pdfDirectory), target = await realpath(path.join(pdfDirectory, name));
@@ -43,7 +43,7 @@ export async function validateDownloads(directory, rounds, pdfDirectory = path.j
     }
   }
   try {
-    for (const entry of await readdir(pdfDirectory, { recursive: true })) if ((exam !== 'adsp' || !/^sqld[\\/]/.test(entry)) && /\.pdf$/i.test(entry) && !listed.has(entry)) errors.push(`목록에 없는 PDF ${entry}`);
+    for (const entry of await readdir(pdfDirectory, { recursive: true })) if ((exam !== 'adsp' || !/^(?:sqld|bigdata)[\\/]/.test(entry)) && /\.pdf$/i.test(entry) && !listed.has(entry)) errors.push(`목록에 없는 PDF ${entry}`);
   } catch (error) { if (listed.size || error.code !== 'ENOENT') errors.push('PDF 폴더 읽기 오류'); }
   return { errors, pdfCount };
 }

@@ -108,14 +108,14 @@ test('hub computes SQLD facts and shows one resume heading for two independent r
 test.each(['sqld', 'adsp'])('hub card failure for %s leaves the other card usable and retries independently', async failed => {
   let failing = true;
   fetchMock.mockImplementation(async (url: string) => {
-    if (url.endsWith('rounds.json') && (url.includes('/sqld/') === (failed === 'sqld')) && failing) throw new Error('sample failure');
+    if (url.endsWith('rounds.json') && (failed === 'sqld' ? url.includes('/sqld/') : !url.includes('/sqld/') && !url.includes('/bigdata/')) && failing) throw new Error('sample failure');
     return response([summary(900)]);
   });
   window.location.hash = '#/'; render(<App />);
   await screen.findByText('문제를 불러오지 못했습니다.');
-  expect(await screen.findByText('900 ~ 900회')).toBeTruthy();
+  expect(await screen.findAllByText('900회')).toHaveLength(2);
   failing = false; fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
-  await waitFor(() => expect(screen.getAllByText('900 ~ 900회')).toHaveLength(2));
+  await waitFor(() => expect(screen.getAllByText('900회')).toHaveLength(3));
 });
 test('SQLD grading enforces both subject minimums and keeps storage isolated', () => {
   const answers = (first: number, second: number) => Object.fromEntries([...Array.from({ length: first }, (_, i) => i + 1), ...Array.from({ length: second }, (_, i) => i + 11)].map(n => [n, 1]));
@@ -183,7 +183,7 @@ test('SQLD hub card and resume buttons receive the SQLD theme', async () => {
 test('hub separates introduction sentences and renders exam descriptions as lists', async () => {
   window.location.hash = '#/'; render(<App />);
   const cards = screen.getAllByRole('article');
-  await within(cards[0]).findByText('900 ~ 900회');
+  await within(cards[0]).findByText('900회');
   await within(cards[1]).findByText('900 ~ 910회');
   const lead = document.querySelector('.page-lead')!;
   expect(Array.from(lead.childNodes).map(node => node.nodeName)).toEqual(['#text', 'BR', '#text']);
@@ -207,7 +207,7 @@ test('body uses Pretendard first while controls inherit and code stays monospace
 test('hub hides latest shortcuts when both round lists fail', async () => {
   fetchMock.mockRejectedValue(new Error('sample failure'));
   window.location.hash = '#/'; render(<App />);
-  await waitFor(() => expect(screen.getAllByRole('alert').length).toBe(2));
+  await waitFor(() => expect(screen.getAllByRole('alert').length).toBe(3));
   expect(screen.queryByRole('link', { name: /^최신/ })).toBeNull();
 });
 

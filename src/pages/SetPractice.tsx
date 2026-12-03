@@ -24,8 +24,8 @@ function SetPracticeSession({ data, pathname }: { data: SetsData; pathname: stri
   const [session] = useState(() => {
     const all = collectQuestions(data.summaries, data.rounds);
     const records = Object.fromEntries(data.rounds.map(round => [round.round, { practice: store.read(round.round, 'practice', round.questions.length), result: store.read(round.round, 'result', round.questions.length) }]));
-    const subject = /^\/(?:adsp|sqld)\/sets\/subject\/([1-3])$/.exec(pathname);
-    const topicId = /^\/(?:adsp|sqld)\/sets\/topic\/([^/]+)$/.exec(pathname)?.[1];
+    const subject = new RegExp(`^${exam.path}/sets/subject/([1-${exam.subjects.length}])$`).exec(pathname);
+    const topicId = new RegExp(`^${exam.path}/sets/topic/([^/]+)$`).exec(pathname)?.[1];
     const topic = data.topics.topics.find(topic => topic.id === topicId);
     const wrong = pathname === `${exam.path}/sets/wrong`;
     const marked = pathname === `${exam.path}/sets/marked`;
@@ -69,10 +69,10 @@ function SetPracticeSession({ data, pathname }: { data: SetsData; pathname: stri
   useQuestionKeys({ toggleMark: item ? () => marks.toggle(item.round, item.question.number) : undefined, blocked: open || !item, previous: current > 1 ? () => move(current - 1) : undefined, next: current < session.items.length ? () => move(current + 1) : undefined, choose, confirm: !confirmed && draft !== undefined ? confirm : undefined });
   if (!item) return <div className="state-panel"><p>풀 문제가 없습니다.</p><Link className="button" to={`${exam.path}/sets`}>모아 풀기로</Link></div>;
   return <>
-    <div className="practice-heading set-practice-heading"><div className="practice-heading-row"><h2>모아 풀기 · {session.name}</h2><p>{current} / {session.items.length}</p><button className="secondary" onClick={() => setOpen(true)}>목록</button></div><progress className={exam.id === 'sqld' ? 'sqld-progress' : undefined} aria-label="현재 문제 위치" value={current} max={session.items.length} /></div>
+    <div className="practice-heading set-practice-heading"><div className="practice-heading-row"><h2>모아 풀기 · {session.name}</h2><p>{current} / {session.items.length}</p><button className="secondary" onClick={() => setOpen(true)}>목록</button></div><progress className={exam.id === 'adsp' ? undefined : `${exam.id}-progress`} aria-label="현재 문제 위치" value={current} max={session.items.length} /></div>
     {(!persistent || !marks.persistent) && <p className="notice">이 브라우저에서는 풀이 기록을 저장할 수 없습니다.</p>}
     <p className="set-source">{item.round}회 {item.question.number}번</p>
-    <QuestionView marked={Boolean(marks.marked[key])} toggleMark={() => marks.toggle(item.round, item.question.number)} currentTopic={/^\/(?:adsp|sqld)\/sets\/topic\/([^/]+)$/.exec(pathname)?.[1]} round={item.round} question={item.question} subjects={item.subjects} selected={record.answers[key] ?? draft} confirmed={confirmed} choose={choose} />
+    <QuestionView marked={Boolean(marks.marked[key])} toggleMark={() => marks.toggle(item.round, item.question.number)} currentTopic={new RegExp(`^${exam.path}/sets/topic/([^/]+)$`).exec(pathname)?.[1]} round={item.round} question={item.question} subjects={item.subjects} selected={record.answers[key] ?? draft} confirmed={confirmed} choose={choose} />
     <nav className="practice-nav" aria-label="문제 이동"><button className="secondary" disabled={current === 1} onClick={() => move(current - 1)}>이전</button><button className={!confirmed && draft !== undefined ? '' : 'secondary'} aria-disabled={confirmed || draft === undefined} onClick={confirm}>정답 확인</button>{current === session.items.length ? <Link className="button" to={`${exam.path}/sets`}>모아 풀기로</Link> : <button className={confirmed ? '' : 'secondary'} onClick={() => move(current + 1)}>다음</button>}</nav>
     {open && <Modal label="모음의 문항 목록" close={() => setOpen(false)}><button className="secondary" onClick={() => setOpen(false)}>닫기</button><div className="set-question-list">{session.items.map((question, index) => {
       const answer = record.answers[questionKey(question)];

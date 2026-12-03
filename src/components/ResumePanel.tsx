@@ -39,7 +39,7 @@ export function ResumePanel({ selection, exam, hub = false }: { selection: Retur
   return <section className={`overview-panel resume-panel exam-${exam.id}${hub ? ' hub-resume' : ''}`} aria-label="이어 풀기">
     {hub ? <span className="exam-badge">{exam.name}</span> : <h2>이어 풀기</h2>}
     <div><strong>{resume.round.round === 0 ? '실전 모의고사' : `${resume.round.round}회`} · {resume.mode === 'exam' ? '시험' : '연습'}</strong><p>푼 문제 {answeredCount(resume.record)} / {resume.round.questionCount}{timeLabel}</p></div>
-    <progress className={exam.id === 'sqld' ? 'sqld-progress' : undefined} aria-label="이어 풀기 진행" value={answeredCount(resume.record)} max={resume.round.questionCount} />
+    <progress className={exam.id === 'adsp' ? undefined : `${exam.id}-progress`} aria-label="이어 풀기 진행" value={answeredCount(resume.record)} max={resume.round.questionCount} />
     <Link className="button" to={resume.round.round === 0 ? `${exam.path}/mock/exam` : `${exam.path}/rounds/${resume.round.round}/${resume.mode}`}>이어서 풀기</Link>
   </section>;
 }

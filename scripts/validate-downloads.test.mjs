@@ -83,3 +83,18 @@ test.each(['valid', 'round', 'bytes', 'missing'])('SQLD PDF validation: %s', asy
     else expect(result.errors.length).toBeGreaterThan(0);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+test.each(['valid', 'bytes', 'sqld path', 'unlisted'])('빅분기 PDF validation: %s', async kind => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'bigdata-pdf-'));
+  try {
+    await mkdir(path.join(dir, 'data/bigdata'), { recursive: true });
+    await mkdir(path.join(dir, 'pdf/bigdata'), { recursive: true });
+    const file = kind === 'sqld path' ? 'pdf/sqld/900-type1.pdf' : 'pdf/bigdata/900-type1.pdf';
+    const data = { formatVersion: 1, rounds: { 900: { type1: { file, bytes: kind === 'bytes' ? 99 : 11, pages: 1 } } } };
+    await writeFile(path.join(dir, 'data/bigdata/downloads.json'), JSON.stringify(data));
+    await writeFile(path.join(dir, 'pdf/bigdata/900-type1.pdf'), '%PDF-sample');
+    if (kind === 'unlisted') await writeFile(path.join(dir, 'pdf/bigdata/extra.pdf'), '%PDF-sample');
+    const result = await validateDownloads(path.join(dir, 'data/bigdata'), [{ round: 900 }], path.join(dir, 'pdf/bigdata'), 'bigdata');
+    if (kind === 'valid') expect(result).toEqual({ errors: [], pdfCount: 1 });
+    else expect(result.errors.length).toBeGreaterThan(0);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});

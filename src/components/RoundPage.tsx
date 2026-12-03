@@ -11,7 +11,7 @@ export function RoundPage({ state, retry, children, showStateTitle = false }: Pa
   const { round } = useParams();
   if (state.status !== 'success') return <>{showStateTitle && <h1 className="page-title">{round}회</h1>}<LoadingState state={state} retry={retry} /></>;
   const summary = state.rounds.find(item => String(item.round) === round);
-  if (!summary && activeExam.id === 'sqld') return <Navigate to={`${activeExam.path}/rounds`} replace />;
+  if (!summary && activeExam.id !== 'adsp') return <Navigate to={`${activeExam.path}/rounds`} replace />;
   if (!summary) return <div className="state-panel">{showStateTitle && <h1 className="page-title">없는 회차</h1>}<p>없는 회차입니다.</p><Link to={`${activeExam.path}/rounds`}>회차 목록으로</Link></div>;
   return <RoundLoader key={round} summary={summary} showStateTitle={showStateTitle}>{children}</RoundLoader>;
 }

@@ -34,27 +34,19 @@ function ExamApp() {
   const store = stores[exam.id];
   return <ExamContext.Provider value={exam}><RecordStoreContext.Provider value={store}><DownloadsProvider key={exam.id}><AppShell key={exam.id}>{props => <TopicsProvider summaries={props.state.status === 'success' ? props.state.rounds : []}><Routes>
     <Route path="/" element={<ExamHub {...props} stores={stores} />} />
-    <Route path="/adsp/mock/*" element={<MockPage {...props} />} />
-    <Route path="/sqld/mock/*" element={<MockPage {...props} />} />
-    <Route path="/adsp" element={<HomePage {...props} />} />
-    <Route path="/adsp/notes/:id" element={<NotesPage />} />
-    <Route path="/adsp/downloads" element={<DownloadsPage {...props} />} />
-    <Route path="/adsp/rounds" element={<RoundList {...props} />} />
-    <Route path="/adsp/sets/*" element={<SetsPage {...props} />} />
-    <Route path="/adsp/rounds/:round" element={<RoundInfoPage {...props} />} />
-    <Route path="/adsp/rounds/:round/practice" element={<PracticePage {...props} />} />
-    <Route path="/adsp/rounds/:round/exam" element={<ExamPage {...props} />} />
-    <Route path="/adsp/rounds/:round/result" element={<ResultPage {...props} />} />
-    <Route path="/adsp/rounds/:round/review" element={<ReviewPage {...props} />} />
-    <Route path="/sqld/downloads" element={<DownloadsPage {...props} />} />
-    <Route path="/sqld" element={<HomePage {...props} />} />
-    <Route path="/sqld/sets/*" element={<SetsPage {...props} />} />
-    <Route path="/sqld/rounds" element={<RoundList {...props} />} />
-    <Route path="/sqld/rounds/:round" element={<RoundInfoPage {...props} />} />
-    <Route path="/sqld/rounds/:round/practice" element={<PracticePage {...props} />} />
-    <Route path="/sqld/rounds/:round/exam" element={<ExamPage {...props} />} />
-    <Route path="/sqld/rounds/:round/result" element={<ResultPage {...props} />} />
-    <Route path="/sqld/rounds/:round/review" element={<ReviewPage {...props} />} />
+    {exams.flatMap(e => [
+      e.hasMock && <Route key={`${e.id}-mock`} path={`${e.path}/mock/*`} element={<MockPage {...props} />} />,
+      <Route key={`${e.id}-home`} path={e.path} element={<HomePage {...props} />} />,
+      e.hasNotes && <Route key={`${e.id}-notes`} path={`${e.path}/notes/:id`} element={<NotesPage />} />,
+      e.hasPDF && <Route key={`${e.id}-downloads`} path={`${e.path}/downloads`} element={<DownloadsPage {...props} />} />,
+      <Route key={`${e.id}-rounds`} path={`${e.path}/rounds`} element={<RoundList {...props} />} />,
+      e.hasSets && <Route key={`${e.id}-sets`} path={`${e.path}/sets/*`} element={<SetsPage {...props} />} />,
+      <Route key={`${e.id}-round`} path={`${e.path}/rounds/:round`} element={<RoundInfoPage {...props} />} />,
+      <Route key={`${e.id}-practice`} path={`${e.path}/rounds/:round/practice`} element={<PracticePage {...props} />} />,
+      <Route key={`${e.id}-exam`} path={`${e.path}/rounds/:round/exam`} element={<ExamPage {...props} />} />,
+      <Route key={`${e.id}-result`} path={`${e.path}/rounds/:round/result`} element={<ResultPage {...props} />} />,
+      <Route key={`${e.id}-review`} path={`${e.path}/rounds/:round/review`} element={<ReviewPage {...props} />} />,
+    ].filter(Boolean))}
     <Route path="*" element={<LegacyRoute />} />
   </Routes></TopicsProvider>}</AppShell></DownloadsProvider></RecordStoreContext.Provider></ExamContext.Provider>;
 }

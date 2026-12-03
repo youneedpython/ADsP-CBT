@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "rounds": {
+    "13": {
+      "type1": {
+        "file": "pdf/bigdata/13-type1.pdf",
+        "bytes": 784619,
+        "pages": 12
+      },
+      "type2": {
+        "file": "pdf/bigdata/13-type2.pdf",
+        "bytes": 2723704,
+        "pages": 35
+      }
+    }
+  }
+}

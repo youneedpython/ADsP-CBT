@@ -13,7 +13,7 @@ export function sampleRounds(exam = exams[0]): RoundData[] {
       number: 0, subject: s.id, question: '새로 만든 개발 표본', stimulus: [], choices: ['표본 하나', '표본 둘', '표본 셋', '표본 넷'], answer: 2, explanation: '개발 표본 해설',
     }))).map((q, i) => ({ ...q, number: i + 1 })) }));
 }
-test.each(exams)('$name mock samples without replacement in subject order and preserves content', exam => {
+test.each(exams.filter(exam => exam.hasMock))('$name mock samples without replacement in subject order and preserves content', exam => {
   const rounds = sampleRounds(exam);
   const mock = createMock(rounds, exam, () => .37);
   expect(mock).toEqual(createMock(rounds, exam, () => .37));
@@ -32,7 +32,7 @@ test('short pools reduce question count and missing and duplicate sources cannot
   expect(restoreMock(rounds, [[999, 1]], exams[0])).toBeNull();
   expect(restoreMock(rounds, [[49, 1], [49, 1]], exams[0])).toBeNull();
 });
-test.each(exams)('$name mock storage validates sources, uses isolated keys and discards malformed records', exam => {
+test.each(exams.filter(exam => exam.hasMock))('$name mock storage validates sources, uses isolated keys and discards malformed records', exam => {
   const memory = new Map<string, string>();
   const storage = { getItem: (k: string) => memory.get(k) ?? null, setItem: (k: string, v: string) => { memory.set(k, v); }, removeItem: (k: string) => { memory.delete(k); } };
   const store = createRecordStore(storage, exam);

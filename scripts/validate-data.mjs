@@ -62,22 +62,30 @@ export async function validateData(directory = defaultDirectory(), exam = 'adsp'
   catch { add(undefined, undefined, 'rounds.json 읽기 / JSON 오류'); return { errors, roundCount, questionCount }; }
   if (!Array.isArray(rounds)) { add(undefined, undefined, 'rounds.json 배열 필요'); return { errors, roundCount, questionCount }; }
   const seen = new Set();
-  for (const entry of rounds) {
+  // 고정 모의고사 세트: 회차 목록과 같은 모양, round는 9001부터, 파일은 <시험>/mock/<n>.json, 주제 없음.
+  let mockSets = [];
+  if (spec.mockSets) {
+    try { mockSets = JSON.parse(await readFile(path.join(directory, `${prefix}mocks.json`), 'utf8')); }
+    catch (error) { if (error.code !== 'ENOENT') add(undefined, undefined, 'mocks.json 읽기 / JSON 오류'); }
+    if (!Array.isArray(mockSets)) { add(undefined, undefined, 'mocks.json 배열 필요'); mockSets = []; }
+  }
+  let mockQuestionCount = 0;
+  for (const [entry, mock] of [...rounds.map(e => [e, false]), ...mockSets.map(e => [e, true])]) {
     const r = entry?.round;
     if (!keys(entry, ['round', 'year', 'examDate', 'title', 'questionCount', 'timeLimitMinutes', 'file'], r)) continue;
     if ('examDate' in entry && !validExamDate(entry.examDate, entry.year)) add(r, undefined, 'examDate 날짜 / 연도 오류');
     if (!Number.isInteger(entry.year) || entry.year < 2000 || entry.year > 2100) add(r, undefined, 'year는 2000 ~ 2100 정수 필요');
-    if (!Number.isInteger(r) || r < 1 || seen.has(r)) add(r, undefined, '회차 번호 오류 / 중복');
+    if (!Number.isInteger(r) || r < 1 || seen.has(r) || (mock ? r <= 9000 : r > 9000)) add(r, undefined, '회차 번호 오류 / 중복');
     seen.add(r);
-    expectedTopics[r] = [];
+    if (!mock) expectedTopics[r] = [];
     string(entry.title, r, undefined, 'title', true);
     if (!Number.isInteger(entry.questionCount) || entry.questionCount < 0) add(r, undefined, 'questionCount 오류');
     if (entry.timeLimitMinutes !== spec.time) add(r, undefined, `timeLimitMinutes는 ${spec.time} 필요`);
-    if (sub && (typeof entry.file !== 'string' || !new RegExp(`^${spec.dir}/[1-9]\\d*\\.json$`).test(entry.file))) add(r, undefined, `${spec.label} 파일 경로 오류`);
+    if (sub && (typeof entry.file !== 'string' || !new RegExp(`^${spec.dir}/${mock ? 'mock/' : ''}[1-9]\\d*\\.json$`).test(entry.file))) add(r, undefined, `${spec.label} 파일 경로 오류`);
     let data;
     try { data = JSON.parse(await readFile(await localFile(directory, entry.file), 'utf8')); }
     catch { add(r, undefined, '회차 파일 읽기 / JSON 오류'); continue; }
-    roundCount++;
+    if (!mock) roundCount++;
     if (!keys(data, ['formatVersion', 'round', 'title', 'timeLimitMinutes', 'subjects', 'questions'], r)) continue;
     if (data.round !== r || data.title !== entry.title) add(r, undefined, 'round / title 불일치');
     if (data.formatVersion !== 1) add(r, undefined, 'formatVersion은 1 필요');
@@ -85,8 +93,7 @@ export async function validateData(directory = defaultDirectory(), exam = 'adsp'
     if (!Array.isArray(data.subjects) || data.subjects.length !== ids.length || data.subjects.some((s, i) => s?.id !== ids[i] || (names && s.name !== names[i]))) add(r, undefined, names ? `subjects id는 ${ids.join(', ')}와 ${spec.label} 과목 이름 필요` : 'subjects id는 1, 2, 3 필요');
     if (Array.isArray(data.subjects)) for (const s of data.subjects) if (keys(s, ['id', 'name'], r)) string(s.name, r, undefined, 'subject name', true);
     if (!Array.isArray(data.questions)) { add(r, undefined, 'questions 배열 필요'); continue; }
-    questionCount += data.questions.length;
-    expectedTopics[r] = data.questions.map(q => q?.number);
+    if (mock) mockQuestionCount += data.questions.length; else { questionCount += data.questions.length; expectedTopics[r] = data.questions.map(q => q?.number); }
     if (data.questions.length !== entry.questionCount) add(r, undefined, 'questionCount 불일치');
     const counts = ids.map(() => 0);
     for (const [index, q] of data.questions.entries()) {
@@ -142,10 +149,21 @@ export async function validateData(directory = defaultDirectory(), exam = 'adsp'
     let pdfCount = 0;
     try {
       await access(path.join(directory, `${spec.dir}/downloads.json`));
-      const downloads = await validateDownloads(path.join(directory, spec.dir), rounds, path.join(directory, `../pdf/${spec.dir}`), exam);
+      const downloads = await validateDownloads(path.join(directory, spec.dir), [...rounds, ...mockSets], path.join(directory, `../pdf/${spec.dir}`), exam);
       errors.push(...downloads.errors); pdfCount = downloads.pdfCount;
     } catch (error) { if (error.code !== 'ENOENT') errors.push(`${spec.label} PDF 목록 접근 오류`); }
-    return { errors, roundCount, questionCount, topicCount, pdfCount };
+    if (spec.mockSets) {
+      // 2027 출제기준 과목 바꿈: 있는 회차·문항이고 과목은 그 시험의 과목이다.
+      try {
+        const overrides = JSON.parse(await readFile(path.join(directory, `${spec.dir}/mock-subjects.json`), 'utf8'));
+        if (!object(overrides) || overrides.formatVersion !== 1 || !object(overrides.questions)) errors.push('mock-subjects.json 형식 오류');
+        else for (const [round, list] of Object.entries(overrides.questions)) {
+          if (!object(list) || !expectedTopics[round]) { errors.push(`mock-subjects.json 회차 ${round} 오류`); continue; }
+          for (const [number, subject] of Object.entries(list)) if (!expectedTopics[round].includes(Number(number)) || !ids.includes(subject)) errors.push(`mock-subjects.json 회차 ${round} 문항 ${number} 오류`);
+        }
+      } catch (error) { if (error.code !== 'ENOENT') errors.push('mock-subjects.json 읽기 / JSON 오류'); }
+    }
+    return { errors, roundCount, questionCount, topicCount, pdfCount, mockSetCount: mockSets.length, mockQuestionCount };
   }
   const downloads = await validateDownloads(directory, rounds);
   errors.push(...downloads.errors);
@@ -157,7 +175,7 @@ export async function validateData(directory = defaultDirectory(), exam = 'adsp'
     try { await access(path.join(directory, `${examSpecs[id].dir}/rounds.json`)); subResult = await validateData(directory, id); }
     catch (error) { if (error.code !== 'ENOENT') errors.push(`${examSpecs[id].label} 회차 목록 접근 오류`); }
     errors.push(...subResult.errors.map(error => `${examSpecs[id].label} ${error}`));
-    Object.assign(result, { [`${id}RoundCount`]: subResult.roundCount, [`${id}QuestionCount`]: subResult.questionCount, [`${id}TopicCount`]: subResult.topicCount ?? 0, [`${id}PdfCount`]: subResult.pdfCount ?? 0 });
+    Object.assign(result, { [`${id}MockSetCount`]: subResult.mockSetCount ?? 0, [`${id}MockQuestionCount`]: subResult.mockQuestionCount ?? 0, [`${id}RoundCount`]: subResult.roundCount, [`${id}QuestionCount`]: subResult.questionCount, [`${id}TopicCount`]: subResult.topicCount ?? 0, [`${id}PdfCount`]: subResult.pdfCount ?? 0 });
   }
   return result;
 }
@@ -165,6 +183,6 @@ export async function validateData(directory = defaultDirectory(), exam = 'adsp'
 if (await isDirectExecution(import.meta.url)) {
   const result = await validateData(process.argv[2]);
   if (result.errors.length) result.errors.forEach(error => console.error(error));
-  else console.log(`회차 ${result.roundCount}개, 문항 ${result.questionCount}개, 주제 ${result.topicCount}개, PDF ${result.pdfCount}개, 핵심 요약 ${result.notesCount}개, SQLD 회차 ${result.sqldRoundCount}개, 문항 ${result.sqldQuestionCount}개, SQLD 주제 ${result.sqldTopicCount}개, SQLD PDF ${result.sqldPdfCount}개, 빅분기 회차 ${result.bigdataRoundCount}개, 문항 ${result.bigdataQuestionCount}개, 빅분기 주제 ${result.bigdataTopicCount}개, 빅분기 PDF ${result.bigdataPdfCount}개 검사 통과`);
+  else console.log(`회차 ${result.roundCount}개, 문항 ${result.questionCount}개, 주제 ${result.topicCount}개, PDF ${result.pdfCount}개, 핵심 요약 ${result.notesCount}개, SQLD 회차 ${result.sqldRoundCount}개, 문항 ${result.sqldQuestionCount}개, SQLD 주제 ${result.sqldTopicCount}개, SQLD PDF ${result.sqldPdfCount}개, 빅분기 회차 ${result.bigdataRoundCount}개, 문항 ${result.bigdataQuestionCount}개, 빅분기 주제 ${result.bigdataTopicCount}개, 빅분기 PDF ${result.bigdataPdfCount}개, 빅분기 모의고사 ${result.bigdataMockSetCount}개 ${result.bigdataMockQuestionCount}문항 검사 통과`);
   process.exitCode = result.errors.length ? 1 : 0;
 }

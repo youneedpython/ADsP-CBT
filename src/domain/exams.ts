@@ -1,7 +1,7 @@
 import type { SubjectId } from '../data/types';
 export interface Exam {
   id: 'adsp' | 'sqld' | 'bigdata'; name: string; fullName: string; path: string;
-  description: readonly string[]; subjectCount: number; hasPDF: boolean; hasSets: boolean; hasMock: boolean; hasNotes: boolean; math: boolean; topicPattern: RegExp; timeLimitMinutes: number;
+  description: readonly string[]; subjectCount: number; hasPDF: boolean; hasSets: boolean; hasMock: boolean; hasNotes: boolean; math: boolean; topicPattern: RegExp; timeLimitMinutes: number; mockSubjectsFile?: string; mockSetsFile?: string;
   downloadsFile: string; topicsFile: string; roundsFile: string; recordPrefix: string;
   subjects: readonly { id: SubjectId; name: string; questionCount: number }[];
   examples: readonly { correctCounts: readonly number[]; reason: string }[];
@@ -31,7 +31,7 @@ export const exams: readonly Exam[] = [{
 }, {
   id: 'bigdata', name: '빅분기', fullName: '빅데이터분석기사', path: '/bigdata',
   description: ['총점 60점 이상, 과목별 40% 이상이면 합격', '회차별 PDF 문제지 제공'],
-  subjectCount: 4, hasPDF: true, hasSets: true, hasMock: false, hasNotes: false, math: true, topicPattern: /^B\d{3}$/, timeLimitMinutes: 120,
+  subjectCount: 4, hasPDF: true, hasSets: true, hasMock: true, hasNotes: false, math: true, topicPattern: /^B\d{3}$/, timeLimitMinutes: 120, mockSubjectsFile: 'data/bigdata/mock-subjects.json', mockSetsFile: 'data/bigdata/mocks.json',
   downloadsFile: 'data/bigdata/downloads.json', topicsFile: 'data/bigdata/topics.json', roundsFile: 'data/bigdata/rounds.json', recordPrefix: 'cbt:v1:bigdata',
   subjects: [{ id: 1, name: '빅데이터 분석 기획', questionCount: 20 }, { id: 2, name: '빅데이터 탐색', questionCount: 20 }, { id: 3, name: '빅데이터 모델링', questionCount: 20 }, { id: 4, name: '빅데이터 결과 해석', questionCount: 20 }],
   examples: [

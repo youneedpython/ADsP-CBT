@@ -108,6 +108,42 @@
         "bytes": 2723704,
         "pages": 35
       }
+    },
+    "9001": {
+      "type1": {
+        "file": "pdf/bigdata/mock1-type1.pdf",
+        "bytes": 1160993,
+        "pages": 15
+      },
+      "type2": {
+        "file": "pdf/bigdata/mock1-type2.pdf",
+        "bytes": 2705720,
+        "pages": 36
+      }
+    },
+    "9002": {
+      "type1": {
+        "file": "pdf/bigdata/mock2-type1.pdf",
+        "bytes": 1252770,
+        "pages": 16
+      },
+      "type2": {
+        "file": "pdf/bigdata/mock2-type2.pdf",
+        "bytes": 2867670,
+        "pages": 36
+      }
+    },
+    "9003": {
+      "type1": {
+        "file": "pdf/bigdata/mock3-type1.pdf",
+        "bytes": 1220776,
+        "pages": 15
+      },
+      "type2": {
+        "file": "pdf/bigdata/mock3-type2.pdf",
+        "bytes": 2673435,
+        "pages": 33
+      }
     }
   }
 }

@@ -1,4 +1,5 @@
 import { useExam } from '../components/ExamContext';
+import { roundBase, roundLabel } from '../domain/mockExam';
 import { useMarks } from '../storage/useMarks';
 import { useQuestionKeys } from '../components/useQuestionKeys';
 import { useEffect, useState } from 'react';
@@ -15,7 +16,7 @@ export function ReviewPage(props: PageProps) {
 }
 export function ReviewRound({ data }: { data: RoundData }) {
   const activeExam = useExam();
-  const base = data.round === 0 ? `${activeExam.path}/mock` : `${activeExam.path}/rounds/${data.round}`;
+  const base = roundBase(activeExam, data.round);
   const store = useRecordStore();
   const marks = useMarks(data);
   const [record] = useState(() => store.read(data.round, 'result', data.questions.length));
@@ -40,7 +41,7 @@ export function ReviewRound({ data }: { data: RoundData }) {
   useQuestionKeys({ toggleMark: () => marks.toggle(data.round, current), blocked: !record, previous: position > 0 ? () => move(scope[position - 1].number) : undefined, next: position < scope.length - 1 ? () => move(scope[position + 1].number) : undefined });
   if (!record) return <div className="state-panel"><p>시험 기록이 없습니다.</p><Link className="button" to={`${base}/exam`}>시험 시작</Link></div>;
   return <>
-    <div className="practice-heading"><h2><Link to={base} className="round-title-link">{data.round === 0 ? '실전 모의고사' : `${data.round}회`}</Link> · 다시 보기</h2>
+    <div className="practice-heading"><h2><Link to={base} className="round-title-link">{roundLabel(data.round)}</Link> · 다시 보기</h2>
       <p>{filtered ? '틀린 문제' : '전체'} {position + 1} / {scope.length}</p>
     </div>
     {!marks.persistent && <p className="notice">이 브라우저에서는 풀이 기록을 저장할 수 없습니다.</p>}

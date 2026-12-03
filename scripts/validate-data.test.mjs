@@ -56,6 +56,26 @@ test.each(['valid', 'fifth subject', 'wrong counts', 'odd dollar', 'wrong path',
     if (!result.errors.length) expect([result.roundCount, result.questionCount, result.topicCount]).toEqual([1, 80, 1]);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+test.each(['valid', 'round below 9001', 'wrong path', 'bad override'])('빅분기 mock sets: %s', async variant => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'bigdata-mock-'));
+  try {
+    await mkdir(path.join(dir, 'bigdata/mock'), { recursive: true });
+    const names = ['빅데이터 분석 기획', '빅데이터 탐색', '빅데이터 모델링', '빅데이터 결과 해석'];
+    const make = round => ({ ...sample(), round, timeLimitMinutes: 120, subjects: names.map((name, i) => ({ id: i + 1, name })),
+      questions: Array.from({ length: 80 }, (_, i) => ({ number: i + 1, subject: Math.floor(i / 20) + 1, question: `새로 만든 표본 ${i + 1}`, stimulus: [], choices: ['표본 1', '표본 2', '표본 3', '표본 4'], answer: 1, explanation: '표본 해설' })) });
+    const setRound = variant === 'round below 9001' ? 901 : 9001;
+    await writeFile(path.join(dir, 'bigdata/900.json'), JSON.stringify(make(900)));
+    await writeFile(path.join(dir, 'bigdata/mock/1.json'), JSON.stringify(make(setRound)));
+    await writeFile(path.join(dir, 'bigdata/rounds.json'), JSON.stringify([{ ...entry, questionCount: 80, timeLimitMinutes: 120, file: 'bigdata/900.json' }]));
+    await writeFile(path.join(dir, 'bigdata/mocks.json'), JSON.stringify([{ ...entry, round: setRound, questionCount: 80, timeLimitMinutes: 120, file: variant === 'wrong path' ? 'bigdata/1.json' : 'bigdata/mock/1.json' }]));
+    await writeFile(path.join(dir, 'bigdata/topics.json'), JSON.stringify({ formatVersion: 1, topics: [{ id: 'B101', name: '개발용 주제', subject: 1 }], questions: { 900: Object.fromEntries(Array.from({ length: 80 }, (_, i) => [i + 1, 'B101'])) } }));
+    await writeFile(path.join(dir, 'bigdata/mock-subjects.json'), JSON.stringify({ formatVersion: 1, questions: { 900: { 1: variant === 'bad override' ? 7 : 2 } } }));
+    await writeFile(path.join(dir, 'bigdata/downloads.json'), JSON.stringify({ formatVersion: 1, rounds: {} }));
+    const result = await validateData(dir, 'bigdata');
+    expect(result.errors.length === 0).toBe(variant === 'valid');
+    if (variant === 'valid') expect([result.roundCount, result.questionCount, result.mockSetCount, result.mockQuestionCount]).toEqual([1, 80, 1, 80]);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
 function sample() {
   return { formatVersion: 1, round: 900, title: entry.title, timeLimitMinutes: 90,
     subjects: [1, 2, 3].map(id => ({ id, name: `표본 과목 ${id}` })),
@@ -80,8 +100,8 @@ async function check(mutate = () => {}, list = [entry], mutateTopics = () => {})
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
 test('valid 50 questions and empty list pass', async () => {
-  expect(await check()).toEqual({ errors: [], roundCount: 1, questionCount: 50, topicCount: 1, pdfCount: 0, notesCount: 0, sqldPdfCount: 0, sqldRoundCount: 0, sqldQuestionCount: 0, sqldTopicCount: 0, bigdataPdfCount: 0, bigdataRoundCount: 0, bigdataQuestionCount: 0, bigdataTopicCount: 0 });
-  expect(await check(undefined, [])).toEqual({ errors: [], roundCount: 0, questionCount: 0, topicCount: 0, pdfCount: 0, notesCount: 0, sqldPdfCount: 0, sqldRoundCount: 0, sqldQuestionCount: 0, sqldTopicCount: 0, bigdataPdfCount: 0, bigdataRoundCount: 0, bigdataQuestionCount: 0, bigdataTopicCount: 0 });
+  expect(await check()).toEqual({ errors: [], roundCount: 1, questionCount: 50, topicCount: 1, pdfCount: 0, notesCount: 0, sqldPdfCount: 0, sqldRoundCount: 0, sqldQuestionCount: 0, sqldTopicCount: 0, bigdataMockSetCount: 0, bigdataMockQuestionCount: 0, bigdataPdfCount: 0, bigdataRoundCount: 0, bigdataQuestionCount: 0, bigdataTopicCount: 0, sqldMockSetCount: 0, sqldMockQuestionCount: 0 });
+  expect(await check(undefined, [])).toEqual({ errors: [], roundCount: 0, questionCount: 0, topicCount: 0, pdfCount: 0, notesCount: 0, sqldPdfCount: 0, sqldRoundCount: 0, sqldQuestionCount: 0, sqldTopicCount: 0, bigdataMockSetCount: 0, bigdataMockQuestionCount: 0, bigdataPdfCount: 0, bigdataRoundCount: 0, bigdataQuestionCount: 0, bigdataTopicCount: 0, sqldMockSetCount: 0, sqldMockQuestionCount: 0 });
 });
 
 test.each([undefined, null, '2026', 2025.5, 1999, 2101])('rejects invalid round year %s', async year => {

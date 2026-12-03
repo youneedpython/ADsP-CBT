@@ -1,4 +1,5 @@
 import { useExam } from '../components/ExamContext';
+import { roundBase, roundLabel } from '../domain/mockExam';
 import { useMarks } from '../storage/useMarks';
 import { Modal } from '../components/Modal';
 import { useQuestionKeys } from '../components/useQuestionKeys';
@@ -18,7 +19,7 @@ export function ExamPage(props: PageProps) {
 }
 export function ExamRound({ data }: { data: RoundData }) {
   const activeExam = useExam();
-  const base = data.round === 0 ? `${activeExam.path}/mock` : `${activeExam.path}/rounds/${data.round}`;
+  const base = roundBase(activeExam, data.round);
   const store = useRecordStore();
   const marks = useMarks(data);
   const navigate = useNavigate();
@@ -123,7 +124,7 @@ export function ExamRound({ data }: { data: RoundData }) {
   };
   const question = data.questions[current - 1];
   return <>
-    <div className="practice-heading"><h2><Link to={base} className="round-title-link">{data.round === 0 ? '실전 모의고사' : `${data.round}회`}</Link> · 시험</h2><p>푼 문제 {progress.answeredCount} / {data.questions.length}</p>
+    <div className="practice-heading"><h2><Link to={base} className="round-title-link">{roundLabel(data.round)}</Link> · 시험</h2><p>푼 문제 {progress.answeredCount} / {data.questions.length}</p>
       <p className={isTimeWarning(timing.remainingSeconds) ? 'time-warning' : ''}>
         {timing.remainingSeconds >= 0 && '남은 시간 '}{formatRemainingTime(timing.remainingSeconds)}
         {timing.remainingSeconds >= 0 && isTimeWarning(timing.remainingSeconds) && ' · 10분 이하'}</p><progress className={activeExam.id === 'adsp' ? undefined : `${activeExam.id}-progress`} aria-label="푼 문제 진행" value={progress.answeredCount} max={data.questions.length} /></div>

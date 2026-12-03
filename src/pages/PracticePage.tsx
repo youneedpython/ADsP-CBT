@@ -1,4 +1,5 @@
 import { useExam } from '../components/ExamContext';
+import { isMockSet, roundBase, roundLabel } from '../domain/mockExam';
 import { useMarks } from '../storage/useMarks';
 import { Modal } from '../components/Modal';
 import { useQuestionKeys } from '../components/useQuestionKeys';
@@ -14,7 +15,7 @@ import { useRecordStore } from '../storage/RecordStoreContext';
 export function PracticePage(props: PageProps) {
   return <RoundPage {...props}>{data => <PracticeRound key={data.round} data={data} />}</RoundPage>;
 }
-function PracticeRound({ data }: { data: RoundData }) {
+export function PracticeRound({ data }: { data: RoundData }) {
   const activeExam = useExam();
   const store = useRecordStore();
   const marks = useMarks();
@@ -84,12 +85,12 @@ function PracticeRound({ data }: { data: RoundData }) {
   const question = data.questions[current - 1];
   const board = <QuestionBoard marked={marks.marked} data={data} current={current} answers={answers} move={move} restart={restart} />;
   return <>
-    <div className="practice-heading"><div className="practice-heading-row"><h2><Link to={`${activeExam.path}/rounds/${data.round}`} className="round-title-link">{data.round}회</Link> · 연습</h2><p>{current} / {data.questions.length}</p><button className="board-toggle secondary" onClick={() => setOpen(true)}>문항 번호판</button></div><progress className={activeExam.id === 'adsp' ? undefined : `${activeExam.id}-progress`} aria-label="현재 문제 위치" value={current} max={data.questions.length} /></div>
+    <div className="practice-heading"><div className="practice-heading-row"><h2><Link to={roundBase(activeExam, data.round)} className="round-title-link">{roundLabel(data.round)}</Link> · 연습</h2><p>{current} / {data.questions.length}</p><button className="board-toggle secondary" onClick={() => setOpen(true)}>문항 번호판</button></div><progress className={activeExam.id === 'adsp' ? undefined : `${activeExam.id}-progress`} aria-label="현재 문제 위치" value={current} max={data.questions.length} /></div>
     {(!persistent || !marks.persistent) && <p className="notice">이 브라우저에서는 풀이 기록을 저장할 수 없습니다.</p>}
     <div className="practice-layout"><div className="practice-main">
       <QuestionView marked={Boolean(marks.marked[`${data.round}:${current}`])} toggleMark={() => marks.toggle(data.round, current)} round={data.round} question={question} subjects={data.subjects} selected={answers[current] ?? draft} confirmed={confirmed} choose={choose} />
       <nav className="practice-nav" aria-label="문제 이동"><button className="secondary" disabled={current === 1} onClick={() => move(current - 1)}>이전</button><button className={!confirmed && draft !== undefined ? '' : 'secondary'} aria-disabled={confirmed || draft === undefined} onClick={confirm}>정답 확인</button>
-        {current === data.questions.length ? <Link className={`button ${confirmed ? '' : 'secondary'}`} to={`${activeExam.path}/rounds/${data.round}`}>회차 정보로</Link> : <button className={confirmed ? '' : 'secondary'} onClick={() => move(current + 1)}>다음</button>}
+        {current === data.questions.length ? <Link className={`button ${confirmed ? '' : 'secondary'}`} to={roundBase(activeExam, data.round)}>{isMockSet(data.round) ? '모의고사 정보로' : '회차 정보로'}</Link> : <button className={confirmed ? '' : 'secondary'} onClick={() => move(current + 1)}>다음</button>}
       </nav>
     </div><aside className="desktop-board" aria-label="문항 번호판">{board}</aside></div>
     {open && <Modal label="문항 번호판" close={() => setOpen(false)}><button className="secondary" onClick={() => setOpen(false)}>닫기</button>{board}</Modal>}

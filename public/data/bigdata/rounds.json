@@ -9,6 +9,23 @@
     "file": "bigdata/13.json"
   },
   {
+    "round": 12,
+    "year": 2026,
+    "examDate": "2026-04-04",
+    "title": "빅데이터분석기사 제12회 기출 문제",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/12.json"
+  },
+  {
+    "round": 11,
+    "year": 2025,
+    "title": "빅데이터분석기사 제11회 기출 문제",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/11.json"
+  },
+  {
     "round": 10,
     "year": 2025,
     "examDate": "2025-04-05",
@@ -16,6 +33,14 @@
     "questionCount": 80,
     "timeLimitMinutes": 120,
     "file": "bigdata/10.json"
+  },
+  {
+    "round": 9,
+    "year": 2024,
+    "title": "빅데이터분석기사 제9회 기출 문제",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/9.json"
   },
   {
     "round": 8,

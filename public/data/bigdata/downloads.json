@@ -85,6 +85,18 @@
         "pages": 33
       }
     },
+    "9": {
+      "type1": {
+        "file": "pdf/bigdata/9-type1.pdf",
+        "bytes": 800471,
+        "pages": 12
+      },
+      "type2": {
+        "file": "pdf/bigdata/9-type2.pdf",
+        "bytes": 2585958,
+        "pages": 34
+      }
+    },
     "10": {
       "type1": {
         "file": "pdf/bigdata/10-type1.pdf",
@@ -94,6 +106,30 @@
       "type2": {
         "file": "pdf/bigdata/10-type2.pdf",
         "bytes": 2640427,
+        "pages": 34
+      }
+    },
+    "11": {
+      "type1": {
+        "file": "pdf/bigdata/11-type1.pdf",
+        "bytes": 702363,
+        "pages": 12
+      },
+      "type2": {
+        "file": "pdf/bigdata/11-type2.pdf",
+        "bytes": 2558591,
+        "pages": 33
+      }
+    },
+    "12": {
+      "type1": {
+        "file": "pdf/bigdata/12-type1.pdf",
+        "bytes": 808036,
+        "pages": 13
+      },
+      "type2": {
+        "file": "pdf/bigdata/12-type2.pdf",
+        "bytes": 2736825,
         "pages": 34
       }
     },

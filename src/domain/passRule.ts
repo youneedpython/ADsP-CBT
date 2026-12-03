@@ -12,6 +12,6 @@ export function meetsSubjectMinimum(correct: number, count: number) {
 export const EXAM_SUBJECTS = exams[0].subjects;
 export const PASS_EXAMPLES = exams[0].examples;
 export function evaluatePassExample(correctCounts: readonly number[], exam: Exam = exams[0]) {
- const score = correctCounts.reduce((sum, count) => sum + count, 0) * 100 / exam.subjects.reduce((sum, s) => sum + s.questionCount, 0);
+ const score = Math.round(correctCounts.reduce((sum, count) => sum + count, 0) * 100 / exam.subjects.reduce((sum, s) => sum + s.questionCount, 0));
  return { score, passed: score >= PASS_SCORE && exam.subjects.every((s, i) => meetsSubjectMinimum(correctCounts[i] ?? 0, s.questionCount)) };
 }

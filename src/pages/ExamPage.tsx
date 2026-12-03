@@ -126,7 +126,7 @@ export function ExamRound({ data }: { data: RoundData }) {
     <div className="practice-heading"><h2><Link to={base} className="round-title-link">{data.round === 0 ? '실전 모의고사' : `${data.round}회`}</Link> · 시험</h2><p>푼 문제 {progress.answeredCount} / {data.questions.length}</p>
       <p className={isTimeWarning(timing.remainingSeconds) ? 'time-warning' : ''}>
         {timing.remainingSeconds >= 0 && '남은 시간 '}{formatRemainingTime(timing.remainingSeconds)}
-        {timing.remainingSeconds >= 0 && isTimeWarning(timing.remainingSeconds) && ' · 10분 이하'}</p><progress className={activeExam.id === 'sqld' ? 'sqld-progress' : undefined} aria-label="푼 문제 진행" value={progress.answeredCount} max={data.questions.length} /></div>
+        {timing.remainingSeconds >= 0 && isTimeWarning(timing.remainingSeconds) && ' · 10분 이하'}</p><progress className={activeExam.id === 'adsp' ? undefined : `${activeExam.id}-progress`} aria-label="푼 문제 진행" value={progress.answeredCount} max={data.questions.length} /></div>
     {(!persistent || !marks.persistent) && <p className="notice exam-notice">이 브라우저에서는 풀이 기록을 저장할 수 없습니다.</p>}
     {expired && <div role="alert" className="notice expiry-notice exam-notice">시간이 끝났습니다. 계속 풀거나 제출할 수 있습니다.<button className="secondary" onClick={() => setExpired(false)}>닫기</button></div>}
     <div className="practice-layout"><div className="practice-main">

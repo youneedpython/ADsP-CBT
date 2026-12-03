@@ -24,7 +24,7 @@ function setup(exam: Exam, path = `${exam.path}/mock`, seed?: () => void) {
   render(<App />);
 }
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-test.each(exams)('$name mock starts, resumes, marks originals, submits and reviews; new sampling requires confirmation', async exam => {
+test.each(exams.filter(exam => exam.hasMock))('$name mock starts, resumes, marks originals, submits and reviews; new sampling requires confirmation', async exam => {
   setup(exam);
   await screen.findByRole('heading', { name: `${exam.name} 실전 모의고사` });
   expect(document.title).toBe(`${exam.name} 실전 모의고사`);
@@ -100,7 +100,7 @@ test.each(exams)('$name mock starts, resumes, marks originals, submits and revie
   fireEvent.click(screen.getByRole('link', { name: `${exam.name} 홈` }));
   await waitFor(() => expect(screen.getByRole('link', { name: '이어서 풀기' }).getAttribute('href')).toBe(`#${exam.path}/mock/exam`));
 });
-test.each(exams)('$name wrong collection and note use original sources while statistics and round cards exclude mock results', async exam => {
+test.each(exams.filter(exam => exam.hasMock))('$name wrong collection and note use original sources while statistics and round cards exclude mock results', async exam => {
   setup(exam, `${exam.path}/sets`, () => {
     localStorage.setItem(`${exam.recordPrefix}:mock:result`, JSON.stringify({ sources: [[50, 1], [49, 2]], answers: { 1: 1 },
       score: 0, passed: false, subjectCorrect: Object.fromEntries(exam.subjects.map(s => [s.id, 0])), elapsedSeconds: 5, submittedAt: '2026-11-03T00:00:00Z', questionCount: 2 }));

@@ -12,7 +12,7 @@ export function isTopicsData(value: unknown, exam: Exam = exams[0]): value is To
   const ids = new Set<string>(), used = new Set<string>();
   for (const topic of value.topics) {
     if (!object(topic) || !keys(topic, ['id', 'name', 'subject']) || typeof topic.id !== 'string'
-      || !(exam.id === 'sqld' ? /^S\d{3}$/ : /^T\d{3}$/).test(topic.id) || ids.has(topic.id) || typeof topic.name !== 'string' || !topic.name.trim()
+      || !exam.topicPattern.test(topic.id) || ids.has(topic.id) || typeof topic.name !== 'string' || !topic.name.trim()
       || !exam.subjects.some(subject => subject.id === topic.subject)) return false;
     ids.add(topic.id);
   }

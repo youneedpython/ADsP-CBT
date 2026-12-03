@@ -1,0 +1,11 @@
+[
+  {
+    "round": 13,
+    "year": 2026,
+    "examDate": "2026-09-05",
+    "title": "빅데이터분석기사 제13회 기출 문제",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/13.json"
+  }
+]

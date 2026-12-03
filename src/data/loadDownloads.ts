@@ -27,7 +27,7 @@ export function isDownloadsData(v: unknown): v is DownloadsData {
 }
 function isDownloadFile(f: unknown): f is DownloadFile {
   return object(f) && keys(f, ['file', 'bytes', 'pages']) && typeof f.file === 'string'
-    && /^pdf\/(?:sqld\/)?[A-Za-z0-9_-]+\.pdf$/.test(f.file) && Number.isSafeInteger(f.bytes) && (f.bytes as number) > 0
+    && /^pdf\/(?:sqld\/|bigdata\/)?[A-Za-z0-9_-]+\.pdf$/.test(f.file) && Number.isSafeInteger(f.bytes) && (f.bytes as number) > 0
     && Number.isSafeInteger(f.pages) && (f.pages as number) > 0;
 }
 export async function loadDownloads(signal?: AbortSignal, exam: Exam = exams[0]): Promise<DownloadsData> {

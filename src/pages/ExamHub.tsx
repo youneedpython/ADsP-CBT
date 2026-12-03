@@ -12,22 +12,35 @@ function ExamCard({ exam, state, retry }: PageProps & { exam: Exam }) {
   const latest = rounds.reduce<(typeof rounds)[number] | undefined>((a, r) => !a || r.round > a.round ? r : a, undefined);
   return <article className={`overview-panel exam-card exam-${exam.id}`}>
     <div className="exam-card-title"><span className="exam-badge">{exam.name}</span><div><h2>{exam.name}</h2><p>{exam.fullName}</p></div></div>
-    {state.status !== 'success' ? <LoadingState state={state} retry={retry} /> : !rounds.length ? <p role="status" className="state-panel">아직 등록된 회차가 없습니다.</p> : <dl className="home-facts"><div><dt>회차</dt><dd>{Math.min(...numbers)} ~ {Math.max(...numbers)}회</dd></div><div><dt>문제</dt><dd>{rounds.reduce((n, r) => n + r.questionCount, 0)}문항</dd></div><div><dt>과목</dt><dd>{exam.subjectCount}과목</dd></div></dl>}
+    {state.status !== 'success' ? <LoadingState state={state} retry={retry} /> : !rounds.length ? <p role="status" className="state-panel">아직 등록된 회차가 없습니다.</p> : <dl className="home-facts"><div><dt>회차</dt><dd>{Math.min(...numbers) === Math.max(...numbers) ? Math.max(...numbers) : `${Math.min(...numbers)} ~ ${Math.max(...numbers)}`}회</dd></div><div><dt>문제</dt><dd>{rounds.reduce((n, r) => n + r.questionCount, 0)}문항</dd></div><div><dt>과목</dt><dd>{exam.subjectCount}과목</dd></div></dl>}
     <ul className="exam-description">{exam.description.map((item, index) => <li key={item}>{index === 0 && latest && `${latest.timeLimitMinutes}분 · `}{item}</li>)}</ul>
     <div className="exam-card-action"><Link className="button" to={exam.path}>{exam.name} 풀기 ›</Link>{latest && <Link className="button secondary exam-latest" to={`${exam.path}/rounds/${latest.round}`}>최신 {latest.round}회 풀기</Link>}</div>
   </article>;
 }
-export function ExamHub(props: PageProps & { stores: Record<string, ReturnType<typeof createRecordStore>> }) {
-  const exam = exams.find(item => item.id === 'sqld')!;
-  const [state, setState] = useState<PageProps['state']>({ status: 'loading' });
+type LoadState = PageProps['state'];
+type Stores = Record<string, ReturnType<typeof createRecordStore>>;
+// 시험 목록은 고정이므로 시험마다 같은 순서로 hook을 부른다. 첫 시험(ADsP)의 회차 목록은 AppShell이 읽은 것을 쓴다.
+function useExamRounds(exam: Exam, skip: boolean) {
+  const [state, setState] = useState<LoadState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    if (skip) return;
     const controller = new AbortController();
     loadRounds(controller.signal, exam).then(rounds => { if (!controller.signal.aborted) setState({ status: 'success', rounds }); }).catch(() => { if (!controller.signal.aborted) setState({ status: 'error' }); });
     return () => controller.abort();
-  }, [attempt, exam]);
-  const adsp = useResume(props.state.status === 'success' ? props.state.rounds : [], props.stores.adsp, exams[0]);
-  const sqld = useResume(state.status === 'success' ? state.rounds : [], props.stores.sqld, exam);
+  }, [attempt, exam, skip]);
+  return { state, retry: () => { setState({ status: 'loading' }); setAttempt(n => n + 1); } };
+}
+function useHubExam(exam: Exam, props: PageProps, stores: Stores) {
+  const first = exam.id === exams[0].id;
+  const own = useExamRounds(exam, first);
+  const loaded = first ? { state: props.state, retry: props.retry } : own;
+  const selection = useResume(loaded.state.status === 'success' ? loaded.state.rounds : [], stores[exam.id], exam);
+  return { exam, ...loaded, selection };
+}
+export function ExamHub(props: PageProps & { stores: Record<string, ReturnType<typeof createRecordStore>> }) {
+  const { stores } = props;
+  const entries = exams.map(exam => useHubExam(exam, props, stores));
   return <>
     <section className="hub-intro" aria-labelledby="hub-intro-title">
       <div className="hub-intro-copy">
@@ -51,8 +64,8 @@ export function ExamHub(props: PageProps & { stores: Record<string, ReturnType<t
     </section>
     <h2 className="hub-exams-title">기출 문제를 회차별로 풀어 보세요</h2>
     <p className="page-lead">시험을 고르면 회차별 시험·연습과 주제별 모아 풀기를 할 수 있습니다.<br />풀이 기록은 이 브라우저에만 저장됩니다.</p>
-    <div className="exam-grid"><ExamCard exam={exams[0]} {...props} /><ExamCard exam={exam} state={state} retry={() => { setState({ status: 'loading' }); setAttempt(n => n + 1); }} /></div>
-    {(adsp.resume || sqld.resume) && <section className="hub-resume-section"><h2>이어 풀기</h2><ResumePanel selection={adsp} exam={exams[0]} hub /><ResumePanel selection={sqld} exam={exam} hub /></section>}
+    <div className="exam-grid">{entries.map(entry => <ExamCard key={entry.exam.id} exam={entry.exam} state={entry.state} retry={entry.retry} />)}</div>
+    {entries.some(entry => entry.selection.resume) && <section className="hub-resume-section"><h2>이어 풀기</h2>{entries.map(entry => <ResumePanel key={entry.exam.id} selection={entry.selection} exam={entry.exam} hub />)}</section>}
     <aside className="overview-panel hub-notice">실제 시험과 다를 수 있습니다.</aside>
   </>;
 }

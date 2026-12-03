@@ -37,6 +37,25 @@ test.each(['valid', 'valid date', 'bad date format', 'impossible date', 'wrong d
     if (!result.errors.length) expect([result.roundCount, result.questionCount]).toEqual([1, 50]);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+test.each(['valid', 'fifth subject', 'wrong counts', 'odd dollar', 'wrong path', 'wrong time', 'SQLD ID'])('빅분기 validation: %s', async variant => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'bigdata-validation-'));
+  try {
+    await mkdir(path.join(dir, 'bigdata'));
+    const names = ['빅데이터 분석 기획', '빅데이터 탐색', '빅데이터 모델링', '빅데이터 결과 해석'];
+    const data = { ...sample(), timeLimitMinutes: variant === 'wrong time' ? 90 : 120, subjects: names.map((name, i) => ({ id: i + 1, name })),
+      questions: Array.from({ length: 80 }, (_, i) => ({ number: i + 1, subject: Math.floor(i / 20) + 1, question: `새로 만든 빅분기 표본 ${i + 1} $x$`, stimulus: [], choices: ['표본 1', '표본 2', '표본 3', '표본 4'], answer: 1, explanation: '표본 해설' })) };
+    if (variant === 'fifth subject') data.subjects.push({ id: 5, name: '개발용 과목' });
+    if (variant === 'wrong counts') data.questions[0].subject = 2;
+    if (variant === 'odd dollar') data.questions[0].question = '새로 만든 빅분기 표본 $x';
+    await writeFile(path.join(dir, 'bigdata/900.json'), JSON.stringify(data));
+    await writeFile(path.join(dir, 'bigdata/rounds.json'), JSON.stringify([{ ...entry, questionCount: 80, timeLimitMinutes: 120, file: variant === 'wrong path' ? 'sqld/900.json' : 'bigdata/900.json' }]));
+    const topics = { formatVersion: 1, topics: [{ id: variant === 'SQLD ID' ? 'S101' : 'B101', name: '개발용 빅분기 주제', subject: 4 }], questions: { 900: Object.fromEntries(Array.from({ length: 80 }, (_, i) => [i + 1, variant === 'SQLD ID' ? 'S101' : 'B101'])) } };
+    await writeFile(path.join(dir, 'bigdata/topics.json'), JSON.stringify(topics));
+    const result = await validateData(dir, 'bigdata');
+    expect(result.errors.length === 0).toBe(variant === 'valid');
+    if (!result.errors.length) expect([result.roundCount, result.questionCount, result.topicCount]).toEqual([1, 80, 1]);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
 function sample() {
   return { formatVersion: 1, round: 900, title: entry.title, timeLimitMinutes: 90,
     subjects: [1, 2, 3].map(id => ({ id, name: `표본 과목 ${id}` })),
@@ -61,8 +80,8 @@ async function check(mutate = () => {}, list = [entry], mutateTopics = () => {})
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
 test('valid 50 questions and empty list pass', async () => {
-  expect(await check()).toEqual({ errors: [], roundCount: 1, questionCount: 50, topicCount: 1, pdfCount: 0, notesCount: 0, sqldPdfCount: 0, sqldRoundCount: 0, sqldQuestionCount: 0, sqldTopicCount: 0 });
-  expect(await check(undefined, [])).toEqual({ errors: [], roundCount: 0, questionCount: 0, topicCount: 0, pdfCount: 0, notesCount: 0, sqldPdfCount: 0, sqldRoundCount: 0, sqldQuestionCount: 0, sqldTopicCount: 0 });
+  expect(await check()).toEqual({ errors: [], roundCount: 1, questionCount: 50, topicCount: 1, pdfCount: 0, notesCount: 0, sqldPdfCount: 0, sqldRoundCount: 0, sqldQuestionCount: 0, sqldTopicCount: 0, bigdataPdfCount: 0, bigdataRoundCount: 0, bigdataQuestionCount: 0, bigdataTopicCount: 0 });
+  expect(await check(undefined, [])).toEqual({ errors: [], roundCount: 0, questionCount: 0, topicCount: 0, pdfCount: 0, notesCount: 0, sqldPdfCount: 0, sqldRoundCount: 0, sqldQuestionCount: 0, sqldTopicCount: 0, bigdataPdfCount: 0, bigdataRoundCount: 0, bigdataQuestionCount: 0, bigdataTopicCount: 0 });
 });
 
 test.each([undefined, null, '2026', 2025.5, 1999, 2101])('rejects invalid round year %s', async year => {

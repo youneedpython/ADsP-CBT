@@ -84,7 +84,7 @@ function PracticeRound({ data }: { data: RoundData }) {
   const question = data.questions[current - 1];
   const board = <QuestionBoard marked={marks.marked} data={data} current={current} answers={answers} move={move} restart={restart} />;
   return <>
-    <div className="practice-heading"><div className="practice-heading-row"><h2><Link to={`${activeExam.path}/rounds/${data.round}`} className="round-title-link">{data.round}회</Link> · 연습</h2><p>{current} / {data.questions.length}</p><button className="board-toggle secondary" onClick={() => setOpen(true)}>문항 번호판</button></div><progress className={activeExam.id === 'sqld' ? 'sqld-progress' : undefined} aria-label="현재 문제 위치" value={current} max={data.questions.length} /></div>
+    <div className="practice-heading"><div className="practice-heading-row"><h2><Link to={`${activeExam.path}/rounds/${data.round}`} className="round-title-link">{data.round}회</Link> · 연습</h2><p>{current} / {data.questions.length}</p><button className="board-toggle secondary" onClick={() => setOpen(true)}>문항 번호판</button></div><progress className={activeExam.id === 'adsp' ? undefined : `${activeExam.id}-progress`} aria-label="현재 문제 위치" value={current} max={data.questions.length} /></div>
     {(!persistent || !marks.persistent) && <p className="notice">이 브라우저에서는 풀이 기록을 저장할 수 없습니다.</p>}
     <div className="practice-layout"><div className="practice-main">
       <QuestionView marked={Boolean(marks.marked[`${data.round}:${current}`])} toggleMark={() => marks.toggle(data.round, current)} round={data.round} question={question} subjects={data.subjects} selected={answers[current] ?? draft} confirmed={confirmed} choose={choose} />

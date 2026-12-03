@@ -7,7 +7,7 @@ export interface RoundSummary {
   timeLimitMinutes: number;
   file: string;
 }
-export type SubjectId = 1 | 2 | 3;
+export type SubjectId = 1 | 2 | 3 | 4;
 export interface Topic {
   id: string;
   name: string;

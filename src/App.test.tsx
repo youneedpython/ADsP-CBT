@@ -194,7 +194,7 @@ test('hub shows dynamic card facts, service link, single exam link and restores 
   expect(card.getByRole('link', { name: 'ADsP 풀기 ›' }).getAttribute('href')).toBe('#/adsp');
   const brand = screen.getByRole('link', { name: '독특한 CBT' });
   expect(brand.getAttribute('href')).toBe('#/'); expect(brand.parentElement?.tagName).toBe('DIV');
-  expect(within(screen.getByRole('navigation', { name: '주요 화면' })).getAllByRole('link').map(l => [l.textContent, l.getAttribute('href')])).toEqual([['ADsP', '#/adsp'], ['SQLD', '#/sqld']]);
+  expect(within(screen.getByRole('navigation', { name: '주요 화면' })).getAllByRole('link').map(l => [l.textContent, l.getAttribute('href')])).toEqual([['ADsP', '#/adsp'], ['SQLD', '#/sqld'], ['빅분기', '#/bigdata']]);
   expect(screen.queryByRole('heading', { name: '이어 풀기' })).toBeNull();
   expect(document.title).toBe('독특한 CBT · 기출 문제'); footer();
   expect(document.body.textContent).not.toContain('\uBCF5\uC6D0');
@@ -225,8 +225,9 @@ test('hub keeps card during loading and failure and retries round facts', async 
   expect(screen.getByRole('link', { name: 'ADsP 풀기 ›' })).toBeTruthy();
   await screen.findByText('문제를 불러오지 못했습니다.');
   fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
-  await within(screen.getAllByRole('article')[0]).findByText('50 ~ 50회');
-  expect(fetchMock).toHaveBeenCalledTimes(3);
+  await within(screen.getAllByRole('article')[0]).findByText('50회');
+  // ADsP 실패 + 다시 시도, SQLD, 빅분기 회차 목록
+  expect(fetchMock).toHaveBeenCalledTimes(4);
 });
 
 test('hub empty state retains exam identity, description and start link', async () => {

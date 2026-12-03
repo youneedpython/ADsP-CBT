@@ -16,5 +16,61 @@
     "questionCount": 80,
     "timeLimitMinutes": 120,
     "file": "bigdata/10.json"
+  },
+  {
+    "round": 8,
+    "year": 2024,
+    "title": "빅데이터분석기사 제8회 기출 문제",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/8.json"
+  },
+  {
+    "round": 7,
+    "year": 2023,
+    "title": "빅데이터분석기사 제7회 기출 문제",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/7.json"
+  },
+  {
+    "round": 6,
+    "year": 2023,
+    "title": "빅데이터분석기사 제6회 기출 문제",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/6.json"
+  },
+  {
+    "round": 5,
+    "year": 2022,
+    "title": "빅데이터분석기사 제5회 기출 문제",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/5.json"
+  },
+  {
+    "round": 4,
+    "year": 2022,
+    "title": "빅데이터분석기사 제4회 기출 문제",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/4.json"
+  },
+  {
+    "round": 3,
+    "year": 2021,
+    "title": "빅데이터분석기사 제3회 기출 문제",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/3.json"
+  },
+  {
+    "round": 2,
+    "year": 2021,
+    "title": "빅데이터분석기사 제2회 기출 문제",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/2.json"
   }
 ]

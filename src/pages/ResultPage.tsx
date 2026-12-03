@@ -1,4 +1,5 @@
 import { useExam } from '../components/ExamContext';
+import { isMockSet, roundBase, roundLabel } from '../domain/mockExam';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { RoundPage } from '../components/RoundPage';
@@ -13,14 +14,14 @@ export function ResultPage(props: PageProps) {
 }
 export function ResultRound({ data, startMock }: { data: RoundData; startMock?: () => void }) {
   const activeExam = useExam();
-  const base = data.round === 0 ? `${activeExam.path}/mock` : `${activeExam.path}/rounds/${data.round}`;
+  const base = roundBase(activeExam, data.round);
   const store = useRecordStore();
   const [record] = useState(() => store.read(data.round, 'result', data.questions.length));
   if (!record) return <div className="state-panel"><p>시험 기록이 없습니다.</p><Link className="button" to={`${base}/exam`}>시험 시작</Link></div>;
   const result = scoreRound(data, record.answers);
   const wrong = result.questionCount - result.correctCount;
   return <section className="result-panel">
-    <div className="result-heading"><h2><Link to={base} className="round-title-link">{data.round === 0 ? '실전 모의고사' : `${data.round}회`}</Link> · 결과</h2><p>걸린 시간 {formatRemainingTime(record.elapsedSeconds)}</p></div>
+    <div className="result-heading"><h2><Link to={base} className="round-title-link">{roundLabel(data.round)}</Link> · 결과</h2><p>걸린 시간 {formatRemainingTime(record.elapsedSeconds)}</p></div>
     {!store.canPersist() && <p className="notice">이 브라우저에서는 풀이 기록을 저장할 수 없습니다.</p>}
     <div className="result-summary"><img className="dokdori" src={`${import.meta.env.BASE_URL}dokdori/${result.passed ? 'pass' : 'cheer'}-${activeExam.id}.svg`} width="96" height="96" alt="" /><p className="result-score">{result.score}점</p><p className={`result-verdict ${result.passed ? 'correct' : 'wrong'}`}>{result.passed ? '합격' : '불합격'}</p>
     {result.failureReasons.map(reason => <p key={reason}>{reason}</p>)}
@@ -31,6 +32,6 @@ export function ResultRound({ data, startMock }: { data: RoundData; startMock?: 
     </section>)}</div>
     <h3>문항별 결과</h3>
     <div className="result-grid">{result.questions.map(question => <Link key={question.number} className={question.correct ? 'correct' : 'wrong'} aria-label={`${question.number}번, ${question.correct ? '맞은 문제' : '틀린 문제'}`} to={`${base}/review?q=${question.number}`}>{question.number}</Link>)}</div><p>틀린 문제 {wrong}</p>
-    <nav className="round-actions result-actions"><Link className="button secondary" to={base}>{data.round === 0 ? '모의고사 안내로' : '회차 정보로'}</Link>{data.round === 0 && startMock && <button onClick={startMock}>새 모의고사 시작</button>}<Link className="button" to={`${base}/review${wrong ? '?filter=wrong' : ''}`}>{wrong ? '틀린 문제 보기' : '전체 문제 보기'}</Link></nav>
+    <nav className="round-actions result-actions"><Link className="button secondary" to={base}>{data.round === 0 ? '모의고사 안내로' : isMockSet(data.round) ? '모의고사 정보로' : '회차 정보로'}</Link>{data.round === 0 && startMock && <button onClick={startMock}>새 모의고사 시작</button>}<Link className="button" to={`${base}/review${wrong ? '?filter=wrong' : ''}`}>{wrong ? '틀린 문제 보기' : '전체 문제 보기'}</Link></nav>
   </section>;
 }

@@ -25,7 +25,7 @@ export function useResume(rounds: RoundSummary[], providedStore?: ReturnType<typ
     return () => controller.abort();
   }, [summaries, store, exam]);
   const records = Object.fromEntries(rounds.map(round => [round.round, { exam: store.read(round.round, 'exam', round.questionCount), practice: store.read(round.round, 'practice', round.questionCount), result: null }]));
-  const mockSummary: RoundSummary = { round: 0, year: 2026, title: '실전 모의고사', questionCount: mock?.sources.length ?? 50, timeLimitMinutes: 90, file: '' };
+  const mockSummary: RoundSummary = { round: 0, year: 2026, title: '실전 모의고사', questionCount: mock?.sources.length ?? 50, timeLimitMinutes: exam.timeLimitMinutes, file: '' };
   if (mock) records[0] = { exam: mock, practice: null, result: null };
   const resume = selectResume(mock ? [...rounds, mockSummary] : rounds, records);
   const seconds = resume?.mode === 'exam' ? getTiming(records[resume.round.round]!.exam!.elapsedSeconds, resume.round.timeLimitMinutes).remainingSeconds : null;

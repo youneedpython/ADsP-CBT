@@ -1,0 +1,26 @@
+[
+  {
+    "round": 9001,
+    "year": 2027,
+    "title": "빅분기 실전 모의고사 1회",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/mock/1.json"
+  },
+  {
+    "round": 9002,
+    "year": 2027,
+    "title": "빅분기 실전 모의고사 2회",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/mock/2.json"
+  },
+  {
+    "round": 9003,
+    "year": 2027,
+    "title": "빅분기 실전 모의고사 3회",
+    "questionCount": 80,
+    "timeLimitMinutes": 120,
+    "file": "bigdata/mock/3.json"
+  }
+]

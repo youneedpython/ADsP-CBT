@@ -17,12 +17,14 @@ const data: RoundData = { formatVersion: 1, round: 900, title: '새로 만든 �
   questions: Array.from({ length: 80 }, (_, i) => ({ number: i + 1, subject: (Math.floor(i / 20) + 1) as 1 | 2 | 3 | 4,
     question: `개발용 빅분기 문제 ${i + 1}`, stimulus: [], choices: ['개발용 하나', '개발용 둘', '개발용 셋', '개발용 넷'], answer: 1, explanation: '개발용 해설' })) };
 const topics = { formatVersion: 1, topics: [{ id: 'B101', name: '개발용 빅분기 주제', subject: 1 }], questions: { 900: Object.fromEntries(Array.from({ length: 80 }, (_, i) => [i + 1, 'B101'])) } };
+const mockSummary = { round: 9001, year: 2026, title: '새로 만든 모의고사 표본', questionCount: 80, timeLimitMinutes: 120, file: 'bigdata/mock/1.json' };
+const overrides = { formatVersion: 1, questions: { 900: { 1: 2, 41: 1 } } };
 const fetchMock = vi.fn();
 const response = (value: unknown) => ({ ok: true, json: async () => structuredClone(value) });
 beforeEach(() => {
   localStorage.clear(); window.location.hash = '#/bigdata';
   fetchMock.mockReset();
-  fetchMock.mockImplementation(async (url: string) => response(url.endsWith('bigdata/topics.json') ? topics : url.endsWith('bigdata/rounds.json') ? [summary(900)] : url.endsWith('rounds.json') ? [] : data));
+  fetchMock.mockImplementation(async (url: string) => response(url.endsWith('bigdata/topics.json') ? topics : url.endsWith('bigdata/rounds.json') ? [summary(900)] : url.endsWith('rounds.json') ? [] : url.endsWith('bigdata/mocks.json') ? [mockSummary] : url.endsWith('mock-subjects.json') ? overrides : url.endsWith('bigdata/mock/1.json') ? { ...data, round: 9001, title: '새로 만든 모의고사 표본' } : data));
   vi.stubGlobal('fetch', fetchMock);
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -46,18 +48,18 @@ test.each([
   expect(within(screen.getByRole('main')).queryAllByRole('link').every(a => !/^#\/(adsp|sqld)/.test(a.getAttribute('href') ?? ''))).toBe(true);
   expect(document.querySelector('.exam-bigdata')).toBeTruthy();
 });
-test('빅분기 home has no mock exam and computes 120 minutes, 80 questions and four subjects', async () => {
+test('빅분기 home offers the mock exam and computes 120 minutes, 80 questions and four subjects', async () => {
   render(<App />);
   await screen.findByRole('heading', { name: '빅분기 기출 문제를 회차별로 풀어 보세요' });
   expect(await screen.findByText(/빅데이터분석기사\(빅분기\) 900회 기출 문제를/)).toBeTruthy();
-  expect(screen.queryByRole('link', { name: '실전 모의고사' })).toBeNull();
-  expect(screen.queryByText('모의고사 보기 ›')).toBeNull();
+  expect(screen.getByRole('link', { name: '실전 모의고사' }).getAttribute('href')).toBe('#/bigdata/mock');
+  expect(screen.getByText(/80문항을 무작위로 뽑아 120분 동안 풉니다\. 2027년 출제기준에 맞춘 모의고사도 있습니다\./)).toBeTruthy();
   expect(screen.getByText(/80문항을 120분 안에 풉니다/)).toBeTruthy();
   expect(screen.getByText('문항당 1.25점입니다. 80문항 중 48문항 이상 맞혀야 합니다.')).toBeTruthy();
   expect(screen.getAllByRole('row')).toHaveLength(5);
   expect(screen.getByText('숫자는 1과목 · 2과목 · 3과목 · 4과목의 정답 수입니다. 안 푼 문제는 틀린 것으로 채점합니다.')).toBeTruthy();
 });
-test.each(['/bigdata/mock', '/bigdata/mock/exam', '/bigdata/notes/1', '/bigdata/missing'])('unsupported 빅분기 route %s returns home', async path => {
+test.each(['/bigdata/notes/1', '/bigdata/missing'])('unsupported 빅분기 route %s returns home', async path => {
   window.location.hash = `#${path}`; render(<App />);
   await waitFor(() => expect(window.location.hash).toBe('#/bigdata'));
 });
@@ -127,4 +129,39 @@ test('hub keeps ADsP and SQLD cards when only the 빅분기 round list fails', a
   await within(cards[0]).findByText('920회'); await within(cards[1]).findByText('910회');
   await within(cards[2]).findByText('문제를 불러오지 못했습니다.');
   expect(within(cards[2]).queryByRole('link', { name: /^최신/ })).toBeNull();
+});
+
+test('빅분기 mock overview uses 2027 subject pools and lists fixed mock sets', async () => {
+  window.location.hash = '#/bigdata/mock'; render(<App />);
+  await screen.findByRole('heading', { name: '빅분기 실전 모의고사' });
+  expect(screen.getByText(/2027년 출제기준의 과목 구성에 맞춰/)).toBeTruthy();
+  expect(screen.getByText('1과목 20 · 2과목 20 · 3과목 19 · 4과목 20')).toBeTruthy(); // 3과목 41번이 1과목으로 옮겨짐
+  const card = screen.getByRole('link', { name: '모의고사 1회, 80문항 120분, 기록 없음' });
+  expect(card.getAttribute('href')).toBe('#/bigdata/mock/sets/1');
+});
+test('빅분기 fixed mock set runs like a round with its own record key', async () => {
+  window.location.hash = '#/bigdata/mock/sets/1'; render(<App />);
+  await screen.findByRole('heading', { name: '빅분기 실전 모의고사 1회' });
+  expect(screen.getByRole('link', { name: '실전 모의고사' }).closest('nav')?.getAttribute('aria-label')).toBe('현재 위치');
+  window.location.hash = '#/bigdata/mock/sets/1/exam';
+  await screen.findByRole('heading', { name: '모의고사 1회 · 시험' });
+  expect(screen.getByRole('button', { name: '모의고사 1회 1번 문제 표시' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: '1. 개발용 하나' }));
+  fireEvent.click(screen.getByRole('button', { name: '제출하고 채점' }));
+  fireEvent.click(screen.getByRole('button', { name: '제출' }));
+  await screen.findByRole('heading', { name: '모의고사 1회 · 결과' });
+  expect(localStorage.getItem('cbt:v1:bigdata:9001:result')).toBeTruthy();
+  expect(screen.getByRole('link', { name: '모의고사 정보로' }).getAttribute('href')).toBe('#/bigdata/mock/sets/1');
+  window.location.hash = '#/bigdata/mock/sets/1';
+  await screen.findByRole('heading', { name: '빅분기 실전 모의고사 1회' });
+  expect((await screen.findByRole('link', { name: '결과 보기' })).getAttribute('href')).toBe('#/bigdata/mock/sets/1/result');
+});
+test('mock set list accepts two-digit set files', async () => {
+  const { isMockSetList } = await import('../data/loadMockSets');
+  expect(isMockSetList([{ ...mockSummary, round: 9010, file: 'bigdata/mock/10.json' }], big)).toBe(true);
+  expect(isMockSetList([{ ...mockSummary, file: 'bigdata/mockx1.json' }], big)).toBe(false);
+});
+test.each(['/bigdata/mock/sets/9', '/bigdata/mock/sets/1/other'])('unknown mock set route %s returns to the mock overview', async path => {
+  window.location.hash = `#${path}`; render(<App />);
+  await waitFor(() => expect(window.location.hash).toBe('#/bigdata/mock'));
 });

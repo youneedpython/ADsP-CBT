@@ -85,7 +85,7 @@ export function createRecordStore(provided?: RecordStorage | (() => RecordStorag
   return {
     readMock<K extends 'exam' | 'result'>(kind: K, rounds?: RoundData[]): MockRecord<K> | null {
       return readExtra(`${exam.recordPrefix}:mock:${kind}`, (value): value is MockRecord<K> => {
-        if (!object(value) || !Array.isArray(value.sources) || value.sources.length < 1 || value.sources.length > 50
+        if (!object(value) || !Array.isArray(value.sources) || value.sources.length < 1 || value.sources.length > exam.subjects.reduce((n, s) => n + s.questionCount, 0)
           || !value.sources.every(s => Array.isArray(s) && s.length === 2 && s.every(n => integer(n, 1)))
           || new Set(value.sources.map(s => s.join(':'))).size !== value.sources.length) return false;
         return valid(value, kind, value.sources.length, exam) && (!rounds || restoreMock(rounds, value.sources, exam) !== null);

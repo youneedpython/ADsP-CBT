@@ -32,7 +32,7 @@ export function HomePage({ state, retry }: PageProps) {
       <section className="overview-panel"><span className="step-number" aria-hidden="true">2</span><h3>시험</h3><p>{questionCount}문항을 {timeLimit}분 안에 풉니다. 제출하기 전에는 정답이 보이지 않습니다.</p></section>
       <section className="overview-panel"><span className="step-number" aria-hidden="true">3</span><h3>결과와 다시 보기</h3><p>총점과 과목별 점수, 합격 여부를 보고 틀린 문제만 골라 해설을 다시 읽습니다.</p></section>
     </div></section>
-    {activeExam.hasMock && <section className="overview-panel home-mock-panel"><h2>실전 모의고사</h2><p>여러 회차에서 과목 비율대로 {questionCount}문항을 무작위로 뽑아 {timeLimit}분 동안 풉니다.</p><Link className="home-resource-link" to={`${activeExam.path}/mock`}>모의고사 보기 ›</Link></section>}
+    {activeExam.hasMock && <section className="overview-panel home-mock-panel"><h2>실전 모의고사</h2><p>여러 회차에서 과목 비율대로 {questionCount}문항을 무작위로 뽑아 {timeLimit}분 동안 풉니다.{activeExam.mockSetsFile ? ' 2027년 출제기준에 맞춘 모의고사도 있습니다.' : ''}</p><Link className="home-resource-link" to={`${activeExam.path}/mock`}>모의고사 보기 ›</Link></section>}
     {activeExam.hasPDF && hasPDF && <p className="home-download-link"><Link to={`${activeExam.path}/downloads`}>PDF로 공부하고 싶다면 PDF 자료 ›</Link></p>}
     <section className="pass-rule-section" aria-labelledby="pass-rule-title">
       <h2 id="pass-rule-title">합격 기준</h2>

@@ -31,7 +31,7 @@ test.each(exams.filter(exam => exam.hasMock))('$name mock starts, resumes, marks
   const facts = screen.getByText('과목별 문항 수').closest('dl')!;
   expect(facts.classList.contains('mock-facts')).toBe(true);
   expect(facts.children).toHaveLength(4);
-  expect(within(facts).getByText('49 ~ 50회 100문항')).toBeTruthy();
+  expect(within(facts).getByText(`49 ~ 50회 ${2 * exam.subjects.reduce((n, s) => n + s.questionCount, 0)}문항`)).toBeTruthy();
   expect(within(facts).getByText(exam.subjects.map(s => `${s.id}과목 ${s.questionCount}`).join(' · '))).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '새 모의고사 시작' }));
   await screen.findByRole('heading', { name: '실전 모의고사 · 시험' });
@@ -46,7 +46,7 @@ test.each(exams.filter(exam => exam.hasMock))('$name mock starts, resumes, marks
   expect(JSON.parse(localStorage.getItem(`${exam.recordPrefix}:marked`)!)[source.join(':')]).toBeTruthy();
   fireEvent.click(screen.getByRole('link', { name: '실전 모의고사' }));
   await screen.findByRole('button', { name: '새 모의고사 만들기' });
-  expect(screen.getByText(/푼 문제 1 \/ 50/)).toBeTruthy();
+  expect(screen.getByText(new RegExp(`푼 문제 1 / ${exam.subjects.reduce((n, s) => n + s.questionCount, 0)}`))).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: '새 모의고사 만들기' }));
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '취소' }));
   expect(saved().sources[0]).toEqual(source);
@@ -57,9 +57,10 @@ test.each(exams.filter(exam => exam.hasMock))('$name mock starts, resumes, marks
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '제출' }));
   await screen.findByRole('heading', { name: '실전 모의고사 · 결과' });
   expect(localStorage.getItem(key)).toBeNull();
-  expect(screen.getByText('2점')).toBeTruthy();
+  const total = exam.subjects.reduce((n, s) => n + s.questionCount, 0), one = Math.round(100 / total);
+  expect(screen.getByText(`${one}점`)).toBeTruthy();
   expect(screen.getByRole('link', { name: '모의고사 안내로' }).parentElement!.classList.contains('result-actions')).toBe(true);
-  expect(JSON.parse(localStorage.getItem(`${exam.recordPrefix}:mock:result`)!).sources).toHaveLength(50);
+  expect(JSON.parse(localStorage.getItem(`${exam.recordPrefix}:mock:result`)!).sources).toHaveLength(total);
   fireEvent.click(screen.getByRole('link', { name: '틀린 문제 보기' }));
   await screen.findByRole('heading', { name: '실전 모의고사 · 다시 보기' });
   expect(screen.getByText('개발 표본 해설')).toBeTruthy();
@@ -67,8 +68,8 @@ test.each(exams.filter(exam => exam.hasMock))('$name mock starts, resumes, marks
   const reviewSource = JSON.parse(localStorage.getItem(`${exam.recordPrefix}:mock:result`)!).sources[1];
   expect(screen.getByRole('button', { name: `${reviewSource[0]}회 ${reviewSource[1]}번 문제 표시` })).toBeTruthy();
   fireEvent.click(screen.getByRole('link', { name: '실전 모의고사' }));
-  const recent = await screen.findByText(/최근 결과 2점/);
-  expect(recent.textContent).toMatch(/최근 결과 2점 · 불합격 · \d{4}년 \d{1,2}월 \d{1,2}일/);
+  const recent = await screen.findByText(new RegExp(`최근 결과 ${one}점`));
+  expect(recent.textContent).toMatch(new RegExp(`최근 결과 ${one}점 · 불합격 · \\d{4}년 \\d{1,2}월 \\d{1,2}일`));
   fireEvent.click(screen.getByRole('link', { name: '결과 보기' }));
   await screen.findByRole('heading', { name: '실전 모의고사 · 결과' });
   expect(screen.getByRole('link', { name: '모의고사 안내로' }).getAttribute('href')).toBe(`#${exam.path}/mock`);
@@ -96,7 +97,7 @@ test.each(exams.filter(exam => exam.hasMock))('$name mock starts, resumes, marks
   fireEvent.click(screen.getByRole('button', { name: '새 모의고사 만들기' }));
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '새 모의고사 만들기' }));
   await screen.findByRole('heading', { name: '실전 모의고사 · 시험' });
-  expect(saved().sources).toHaveLength(50);
+  expect(saved().sources).toHaveLength(total);
   fireEvent.click(screen.getByRole('link', { name: `${exam.name} 홈` }));
   await waitFor(() => expect(screen.getByRole('link', { name: '이어서 풀기' }).getAttribute('href')).toBe(`#${exam.path}/mock/exam`));
 });

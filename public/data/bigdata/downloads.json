@@ -88,12 +88,12 @@
     "9": {
       "type1": {
         "file": "pdf/bigdata/9-type1.pdf",
-        "bytes": 800471,
+        "bytes": 800578,
         "pages": 12
       },
       "type2": {
         "file": "pdf/bigdata/9-type2.pdf",
-        "bytes": 2585958,
+        "bytes": 2586076,
         "pages": 34
       }
     },
@@ -112,12 +112,12 @@
     "11": {
       "type1": {
         "file": "pdf/bigdata/11-type1.pdf",
-        "bytes": 702363,
+        "bytes": 702462,
         "pages": 12
       },
       "type2": {
         "file": "pdf/bigdata/11-type2.pdf",
-        "bytes": 2558591,
+        "bytes": 2558692,
         "pages": 33
       }
     },

@@ -20,6 +20,7 @@
   {
     "round": 11,
     "year": 2025,
+    "examDate": "2025-09-06",
     "title": "빅데이터분석기사 제11회 기출 문제",
     "questionCount": 80,
     "timeLimitMinutes": 120,
@@ -37,6 +38,7 @@
   {
     "round": 9,
     "year": 2024,
+    "examDate": "2024-09-07",
     "title": "빅데이터분석기사 제9회 기출 문제",
     "questionCount": 80,
     "timeLimitMinutes": 120,
